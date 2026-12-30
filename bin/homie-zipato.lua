@@ -541,6 +541,7 @@ local hass_client do
         log:fatal("failed to subscribe to HASS set-topics: %s", err)
         os.exit(1)
       end
+      log:info("hass-exporter subscribed to required topics")
 
       -- Announce all devices
       local ok, err = mqtt_utils.publish_topics(hass_client, hass_config, 60)
@@ -548,6 +549,7 @@ local hass_client do
         log:fatal("failed to publish HASS config announcements: %s", err)
         os.exit(1)
       end
+      log:info("hass-exporter published all HASS device descriptions")
     end,
 
 
@@ -578,8 +580,12 @@ end
 homie_device = assert(require("homie.device").new(homie_device))
 
 copas(function()
+  log:info("starting Zipabox mqtt client")
   require("mqtt.loop").add(zipabox_client)
+  log:info("Waiting for Zipabox data to come in")
   copas.sleep(15)
+  log:info("starting Zipabox Homie device")
   homie_device:start()
+  log:info("starting HASS mqtt client")
   require("mqtt.loop").add(hass_client)
 end)
