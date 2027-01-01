@@ -38,18 +38,6 @@ local function as_number(v)
 end
 
 
--- Works around a homie5 library quirk: `Property:update` skips the actual
--- value assignment (and publish) when the new value "looks the same" as
--- the current one, and for the `boolean` datatype specifically, its
--- equality check coerces a not-yet-set (`nil`) value to `false` before
--- comparing. That means a boolean retained property whose first real
--- value happens to be `false` would otherwise never actually register or
--- publish it -- this forces every boolean update through instead.
-local function update_boolean(prop, value)
-  return prop:update(value, true)
-end
-
-
 -- Registers `handler` for both the "currentValue" and the push "value"
 -- topics for `uuid` -- Zipato publishes the same `{value=...}` payload
 -- shape on both (see `devices.lua`'s `get_topic`/`update_topic` templates).
@@ -104,7 +92,7 @@ function builders.switch(entry, ctx)
             if remote then
               ctx.publish(cmd_topic, tostring(value))
             end
-            return update_boolean(self, value)
+            return self:update(value)
           end,
         },
       },
@@ -139,7 +127,7 @@ builders["smart-plug"] = function(entry, ctx)
             if remote then
               ctx.publish(cmd_topic, tostring(value))
             end
-            return update_boolean(self, value)
+            return self:update(value)
           end,
         },
       },
@@ -189,7 +177,7 @@ function builders.dimmer(entry, ctx)
             if remote then
               ctx.publish(cmd_topic, tostring(value and last_value or 0))
             end
-            return update_boolean(self, value)
+            return self:update(value)
           end,
         },
       },
@@ -253,9 +241,6 @@ function builders.multisensor(entry, ctx)
         value = {
           name = "Value",
           settable = false, retained = true, datatype = "boolean", format = "no-presence,presence",
-          execute = function(self, value, remote)
-            return update_boolean(self, value)
-          end,
         },
       },
     },
@@ -322,7 +307,7 @@ function builders.thermostat(entry, ctx)
     local setpoint = heating.properties.setpoint:get()
     local is_heating = mode.properties.value:get() == "heat"
       and measured ~= nil and setpoint ~= nil and measured < setpoint
-    update_boolean(heating.properties["output-switch"], not not is_heating)
+    heating.properties["output-switch"]:set(not not is_heating)
   end
 
   local nodes = {

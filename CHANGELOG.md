@@ -35,6 +35,11 @@
   draft `homie-thermostat/1/0` profile (heating-only; these Secure Thermostats
   have no cooling/mode hardware); feedback from this bridge will be fed back into
   that profile
+- requires `homie5 >= 0.2.4`: a retained boolean property with no `default`
+  could silently never register its first value if that value was `false`
+  (fixed upstream in `homie5` 0.2.4, reported as
+  [Tieske/homie5.lua#34](https://github.com/Tieske/homie5.lua/issues/34));
+  this bridge no longer works around it itself
 
 ### Version 0.1.0, released 01-Jan-2022
 

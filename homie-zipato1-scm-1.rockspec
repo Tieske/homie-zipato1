@@ -25,7 +25,7 @@ description = {
 
 dependencies = {
   "lua >= 5.2, < 5.6",
-  "homie5 ~> 0.2",
+  "homie5 >= 0.2.4, < 0.3",
   "penlight ~> 1",
   "lualogging >= 1.6.0, < 2",
   "lua-cjson",
