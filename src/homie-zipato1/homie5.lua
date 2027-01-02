@@ -151,9 +151,16 @@ builders["smart-plug"] = function(entry, ctx)
     apply(ctx, entry.id, "consumption", nodes.consumption.properties.value, as_number, v)
   end)
 
-  -- no device-level $profile: no existing homie5-device-profiles device
-  -- profile combines a power-switch and a power-consumption sensor.
-  return { name = prettify(entry.id), nodes = nodes }
+  -- homie5-device-profiles' `$profile` mechanism allows a device to
+  -- advertise more than one device profile at once, as long as their
+  -- nodes/properties don't collide (see index.md's versioning section) --
+  -- `power` (homie-power-switch/1/0) and `consumption` (part of
+  -- homie-sensor/1/0's covered capabilities) don't, so both apply here.
+  return {
+    name = prettify(entry.id),
+    profile = { "homie-power-switch/1/0", "homie-sensor/1/0" },
+    nodes = nodes,
+  }
 end
 
 

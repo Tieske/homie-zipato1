@@ -40,6 +40,10 @@
   (fixed upstream in `homie5` 0.2.4, reported as
   [Tieske/homie5.lua#34](https://github.com/Tieske/homie5.lua/issues/34));
   this bridge no longer works around it itself
+- smart-plugs now advertise both `homie-power-switch/1/0` and `homie-sensor/1/0`
+  at the device level, instead of no device-level profile at all -- the
+  `$profile` mechanism already supports a device carrying multiple device
+  profiles at once, this bridge just wasn't using it
 
 ### Version 0.1.0, released 01-Jan-2022
 

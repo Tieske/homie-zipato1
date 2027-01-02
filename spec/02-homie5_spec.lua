@@ -92,11 +92,11 @@ describe("homie-zipato1.homie5", function()
     end)
 
 
-    it("gives a smart-plug no device-level profile, but node-level ones", function()
+    it("tags a smart-plug with both homie-power-switch/1/0 and homie-sensor/1/0", function()
       local bridge = new_bridge({})
       local child = bridge.device.children["tv-chillroom"]
 
-      assert.is_nil(child.profile)
+      assert.same({ "homie-power-switch/1/0", "homie-sensor/1/0" }, child.profile)
       assert.same({ "homie-power-switch/1/0" }, child.nodes.power.profile)
       assert.same({ "homie-sensor-power/1/0" }, child.nodes.consumption.profile)
       assert.equals("W", child.nodes.consumption.properties.value.unit)
