@@ -19,7 +19,7 @@ local copas = require("copas") -- load first to have mqtt detect Copas as the lo
 local mqtt = require "mqtt"
 local log = require("logging").defaultLogger()
 local json = require("cjson.safe").new()
-local homie_utils = require("homie.utils")
+local homie_utils = require("homie5.utils")
 local pl_path = require("pl.path")
 local pl_utils = require("pl.utils")
 
@@ -62,9 +62,12 @@ function Bridge.new(opts)
   assert(opts ~= Bridge, "Don't call 'new' with colon notation")
   opts = opts or {}
   local self = {}
-  self.zipato_base = assert(opts.zipato_base, "expected opts.zipato_base to be a base topic, eg: 'zipato/zipabox-0107B6200D01C356'")
-  self.mqtt_uri = assert(opts.mqtt_uri, "expected opts.mqtt_uri to be a URI, eg: 'mqtt://user:pass@host:port'")
-  self.zipato_id = opts.zipato_id or "zipato-bridge-listener" -- the name of the mqqt client listening to the zipato side of things
+  self.zipato_base = assert(opts.zipato_base,
+    "expected opts.zipato_base to be a base topic, eg: 'zipato/zipabox-0107B6200D01C356'")
+  self.mqtt_uri = assert(opts.mqtt_uri,
+    "expected opts.mqtt_uri to be a URI, eg: 'mqtt://user:pass@host:port'")
+  -- the name of the mqtt client listening to the zipato side of things
+  self.zipato_id = opts.zipato_id or "zipato-bridge-listener"
   self.config_path = opts.config_path or "./" -- path where to store the configuration discovered
 
   setmetatable(self, Bridge)
@@ -75,7 +78,8 @@ function Bridge.new(opts)
   }
   self.zipabox_request_queue:add_worker(function(data)
     repeat
-      -- log:info("sending request to Zipabox: %s with: %s", self.zipato_base .. "/" .. data.topic, data.value)
+      -- log:info("sending request to Zipabox: %s with: %s",
+      --   self.zipato_base .. "/" .. data.topic, data.value)
       local ok, err = self.mqtt_zipato:publish {
         topic = self.zipato_base .. "/" .. data.topic,
         payload = data.value,
@@ -225,7 +229,8 @@ local zipsub = { -- zipato subscription topics
     },
     handler = function(thisbridge, payload, fields, varags)
       local name = payload.config.name
-      log:info("Zipabox device '%s' (%s) received, %s endpoints ", name, payload.network.name, #payload.endpoints)
+      log:info("Zipabox device '%s' (%s) received, %s endpoints ",
+        name, payload.network.name, #payload.endpoints)
       -- print("title: ", require("pl.pretty").write(payload))
       if not thisbridge.zipabox.devices then
         thisbridge.zipabox.devices = {}
@@ -278,7 +283,8 @@ local zipsub = { -- zipato subscription topics
       -- print("endpoint config: ", require("pl.pretty").write(payload))
       thisbridge.zipabox.endpoints[payload.uuid] = setmetatable(payload, Endpoint)
       thisbridge.endpoints_found = thisbridge.endpoints_found + 1
-      thisbridge.clusterendpoints_expected = thisbridge.clusterendpoints_expected + #payload.clusterEndpoints
+      thisbridge.clusterendpoints_expected = thisbridge.clusterendpoints_expected
+        + #payload.clusterEndpoints
 
       -- request info for each clusterEndpoint on this endpoint individually
       for _, clusterEndpoint in ipairs(payload.clusterEndpoints) do
@@ -299,7 +305,8 @@ local zipsub = { -- zipato subscription topics
       thisbridge.zipabox.clusterEndpoints[payload.uuid] = setmetatable(payload, ClusterEndpoint)
       thisbridge.clusterendpoints_found = thisbridge.clusterendpoints_found + 1
       thisbridge.attributes_expected = thisbridge.attributes_expected + #payload.attributes
-      thisbridge.attribute_values_expected = thisbridge.attribute_values_expected + #payload.attributes
+      thisbridge.attribute_values_expected = thisbridge.attribute_values_expected
+        + #payload.attributes
 
       -- request info for each attribute on this clusterEndpoint individually
       for _, attribute in ipairs(payload.attributes) do
@@ -335,7 +342,8 @@ local zipsub = { -- zipato subscription topics
       -- print("attribute uuid: ", attrib_uuid)
       -- print("attribute value: ", require("pl.pretty").write(payload))
       if not (thisbridge.zipabox.attributes or {})[attrib_uuid] then
-        --log:info("Zipabox undiscovered attribute '%s' received value update, ignoring", attrib_uuid)
+        --log:info("Zipabox undiscovered attribute '%s' received value update, ignoring",
+        --  attrib_uuid)
         return -- attribute not discovered yet
       end
       -- print("attribute value: ", require("pl.pretty").write(payload))
@@ -352,7 +360,8 @@ local zipsub = { -- zipato subscription topics
       -- print("attribute uuid: ", attrib_uuid)
       -- print("attribute value: ", require("pl.pretty").write(payload))
       if not (thisbridge.zipabox.attributes or {})[attrib_uuid] then
-        --log:info("Zipabox undiscovered attribute '%s' received value update, ignoring", attrib_uuid)
+        --log:info("Zipabox undiscovered attribute '%s' received value update, ignoring",
+        --  attrib_uuid)
         return -- attribute not discovered yet
       end
 
@@ -469,7 +478,8 @@ function Bridge:start()
       if not this_bridge.networks_expected then
         return -- not yet started
       end
-      log:info("Zipabox discovery in progress: %s/%s nw, %s/%s dev, %s/%s ep, %s/%s cep, %s/%s attr, %s/%s val",
+      log:info("Zipabox discovery in progress: %s/%s nw, %s/%s dev, %s/%s ep, " ..
+        "%s/%s cep, %s/%s attr, %s/%s val",
         this_bridge.networks_found, this_bridge.networks_expected,
         this_bridge.devices_found, this_bridge.devices_expected,
         this_bridge.endpoints_found, this_bridge.endpoints_expected,

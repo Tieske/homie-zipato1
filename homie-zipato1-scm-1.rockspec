@@ -24,9 +24,10 @@ description = {
 }
 
 dependencies = {
-  "lua >= 5.1, < 5.5",
-  "homie",
-  "luabitop", -- for Lua 5.1 compatibility
+  "lua >= 5.2, < 5.6",
+  "homie5 >= 0.2.4, < 0.3",
+  "penlight ~> 1",
+  "lualogging >= 1.6.0, < 2",
   "lua-cjson",
 }
 
@@ -36,6 +37,7 @@ build = {
   modules = {
     ["homie-zipato1.devices"] = "src/homie-zipato1/devices.lua",
     ["homie-zipato1.discover"] = "src/homie-zipato1/discover.lua",
+    ["homie-zipato1.homie5"] = "src/homie-zipato1/homie5.lua",
   },
 
   install = {
